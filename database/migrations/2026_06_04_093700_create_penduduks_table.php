@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('nik', 16)->unique();
             $table->string('nama', 100);
-            $table->string('jk', ['L', 'P']);
+            $table->enum('jk', ['L', 'P']);
             $table->string('alamat');
             $table->timestamps();
         });

@@ -9,4 +9,5 @@ Route::get('/', function () {
 });
 
 Route::get('/penduduk', [KelurahanController::class, 'dataPenduduk']);
-Route::get('/surat', [KelurahanController::class, 'daftarSurat']);
+// Route::get('/surat', [KelurahanController::class, 'daftarSurat']);
+Route::resource('surat', SuratController::class);
