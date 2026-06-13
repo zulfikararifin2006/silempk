@@ -12,6 +12,7 @@
                     <th>Nama Pemohon</th>
                     <th>NIK Pemohon</th>
                     <th>Tanggal Ajuan</th>
+                    <th>Aksi</th>
                 </tr>
             </thead>
             <tbody>
