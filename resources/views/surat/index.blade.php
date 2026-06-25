@@ -44,18 +44,45 @@
                     <td>{{ $s->penduduk->nik }}</td>
                     <td>{{ \Carbon\Carbon::parse($s->tanggal_ajuan)->format('d-m-Y') }}</td>
                     <td>
-                        <div class="btn-group" role="group">
-                            <!-- Tombol Menuju Halaman Edit -->
-                            <a href="{{ route('surat.edit', $s->id) }}" class="btn btn-warning btn-sm">
-                                <i class="fas fa-edit"></i> Edit
+                        @if($s->berkas_pendukung)
+                            @php
+                                $ext = strtolower(pathinfo($s->berkas_pendukung, PATHINFO_EXTENSION));
+                            @endphp
+
+                            @if(in_array($ext, ['jpg', 'png']))
+                                <a href="{{ asset('storage/' . $s->berkas_pendukung) }}" target="_blank">
+                                    <img
+                                        src="{{ asset('storage/' . $s->berkas_pendukung) }}"
+                                        alt="Berkas Pendukung"
+                                        class="rounded shadow-sm border"
+                                        style="width: 58px; height: 58px; object-fit: cover;">
+                                </a>
+                            @elseif($ext === 'pdf')
+                                <a href="{{ asset('storage/' . $s->berkas_pendukung) }}" target="_blank" class="btn btn-outline-danger btn-sm">
+                                    Lihat PDF
+                                </a>
+                            @else
+                                <span class="badge bg-secondary">File tersedia</span>
+                            @endif
+                        @else
+                            <span class="badge bg-warning text-dark">Belum ada berkas</span>
+                        @endif
+                    </td>
+                    <td>
+                        <div class="d-flex gap-1 flex-wrap">
+                            <a href="{{ route('surat.cetak', $s->id) }}" class="btn btn-primary btn-sm" target="_blank">
+                                Cetak PDF
                             </a>
 
-                            <!-- Tombol Hapus Menggunakan Form POST dengan Method Spoofing DELETE -->
-                            <form action="{{ route('surat.destroy', $s->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus data surat ini?')" class="d-inline">
+                            <a href="{{ route('surat.edit', $s->id) }}" class="btn btn-warning btn-sm">
+                                Edit
+                            </a>
+
+                            <form action="{{ route('surat.destroy', $s->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus data ini?')">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn btn-danger btn-sm">
-                                    <i class="fas fa-trash"></i> Hapus
+                                    Hapus
                                 </button>
                             </form>
                         </div>

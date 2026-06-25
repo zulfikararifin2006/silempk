@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Surat;
 use App\Models\Penduduk;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class SuratController extends Controller
 {
@@ -32,26 +33,25 @@ class SuratController extends Controller
      */
     public function store(Request $request)
     {
-            // 1. Eksekusi Aturan Validasi Server-Side
         $validatedData = $request->validate([
-            'nomor_surat' => 'required|unique:surats,nomor_surat|max:50',
+            'nomor_surat' => 'required|unique:surats,nomor_surat',
             'jenis_surat' => 'required',
-            'penduduk_id' => 'required|numeric',
             'tanggal_ajuan' => 'required|date',
-        ], [
-            'nomor_surat.required' => 'Nomor surat wajib diisi.',
-            'nomor_surat.unique' => 'Nomor surat tersebut sudah terdaftar di sistem.',
-            'jenis_surat.required' => 'Silakan pilih jenis surat.',
-            'penduduk_id.required' => 'Warga pemohon wajib dipilih.',
+            'penduduk_id' => 'required|numeric',
+            'berkas_pendukung' => 'nullable|file|mimes:jpg,png,pdf|max:2048'
         ]);
 
-        // 2. Simpan ke Database Menggunakan Mass Assignment Eloquent
+        if ($request->hasFile('berkas_pendukung')) {
+            $namaFile = time() . '_' . $request->file('berkas_pendukung')->getClientOriginalName();
+            $path = $request->file('berkas_pendukung')->storeAs('berkas_pendukung', $namaFile, 'public');
+            $validatedData['berkas_pendukung'] = $path;
+        }
+
         Surat::create($validatedData);
 
-        // 3. Redirect dengan Flash Session
-        return redirect()->route('surat.index')->with('sukses', 'Surat permohonan berhasil disimpan!');
-
+        return redirect()->route('surat.index')->with('sukses', 'Data permohonan surat berhasil dikirim!');
     }
+
 
     /**
      * Display the specified resource.
@@ -112,4 +112,14 @@ class SuratController extends Controller
         // Kembalikan ke halaman index dengan alert flash message pemberitahuan
         return redirect()->route('surat.index')->with('sukses', 'Data surat berhasil dihapus dari sistem.');
     }
+
+    public function cetakPdf($id)
+    {
+        $surat = Surat::findOrFail($id);
+
+        $pdf = Pdf::loadView('surat.cetak', compact('surat'));
+
+        return $pdf->stream('Surat_Kelurahan_' and $surat->nomor_surat . '.pdf');
+    }
+
 }
